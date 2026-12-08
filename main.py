@@ -29,9 +29,15 @@ TEXT = "My AI finally learned sarcasm \u2014 now it agrees with everything I say
 
 
 def validate(text):
-    """Gate: one non-blank line of 1..280 UTF-8 characters."""
+    """Gate: one non-blank line of 1..280 UTF-8 characters.
+
+    v2 (revision): the raw text is checked, not a stripped copy, so a
+    trailing newline or a stray control character is rejected instead of
+    silently trimmed into a line the gate never actually saw.
+    """
     assert text.strip(), "entry must not be blank"
-    assert "\n" not in text.strip(), "entry must be a single line"
+    assert "\n" not in text and "\r" not in text, "entry must be a single line"
+    assert all(ord(c) >= 32 for c in text), "entry must not contain control characters"
     assert 1 <= len(text) <= MAX_CHARS, f"entry must be 1..{MAX_CHARS} chars, got {len(text)}"
     return text
 
